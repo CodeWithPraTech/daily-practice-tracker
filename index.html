@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-CYu7j2MANrqwplzFegWWfNc7QXArI7Y0xjSrK7HdTkc=' 'sha256-Pmmfqetd91/rJ8+VZwfigZyIFAX4EV2n1iW2TW0BPac='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-CYu7j2MANrqwplzFegWWfNc7QXArI7Y0xjSrK7HdTkc=' 'sha256-6A3fj3aHUn+6R/Coqu7CT0NWSEVnyayy1vcxaFnBqwg='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Daily practice · Dashboard viewer</title>
 <style>
 :root{--ink:#163c35;--dim:#58716b;--green:#14785e;--rule:#e0e7df;--sand:#f5f6f0;--amber:#eaae58}
@@ -29,6 +29,14 @@ summary{cursor:pointer;font-weight:600}.scroll{overflow:auto}table{border-collap
 #schedule table{table-layout:fixed}#schedule td,#schedule th{white-space:normal;overflow-wrap:anywhere}
 #schedule .current{background:#eff7ed}#schedule .complete{color:#14785e;font-weight:650}
 @media(max-width:570px){.profileLine{gap:5px 12px;font-size:13px}.hero #intro{font-size:13px}#schedule td,#schedule th{font-size:12px;padding:9px 3px}#schedule small{display:block;font-size:11px}}
+#todaySummary{margin-top:16px}.dailyMetrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:16px 0}
+.dailyMetrics div{border-left:2px solid #b4d3bf;padding-left:12px}.dailyMetrics strong{display:block;font-size:19px;letter-spacing:-.4px}
+#dayWorkout,#dayMeals{font-size:14px;line-height:1.65;margin-top:5px}#dayFood{margin-top:8px}
+#todaySummary{border-top:4px solid #14785e}
+#todaySummary h3{margin-top:14px;font-size:14px}
+#dayChoice{min-width:130px}#dayChoice[hidden]{display:none}
+@media(max-width:850px){.dailyMetrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.dailyMetrics{grid-template-columns:repeat(2,1fr)}.dailyMetrics strong{font-size:17px}}
 
 #open{padding-top:clamp(10px,6vh,80px)}
 #open .hero{padding:56px 44px}#open .hero p{max-width:48%;font-size:17px}
@@ -74,6 +82,13 @@ summary{cursor:pointer;font-weight:600}.scroll{overflow:auto}table{border-collap
 <path fill="#103b36" d="M0 188Q172 165 310 250H0zM460 250Q555 220 640 179V250z"/>
 <g stroke="#184c40" fill="none" stroke-width="2" stroke-linecap="round"><path d="M373 50q7-2 12 5 4-8 12-8M348 66q6-1 9 4 3-6 9-6"/></g><path fill="url(#fade)" d="M0 0H640V250H0z"/></svg>
 <div class="tag" id="eyebrow"></div><h1 id="title"></h1><div id="profileLine" class="profileLine"></div><p id="intro"></p><div id="progress"></div><small id="count"></small></div>
+<article id="todaySummary" hidden>
+<div class="row"><h2 id="dayHeading"></h2><div class="tools"><span class="pill" id="dayState"></span><select id="dayChoice" aria-label="View a logged day"></select></div></div>
+<div class="dailyMetrics" id="dayMetrics"></div>
+<div id="activityBlock"><h3>Activity</h3><p id="dayWorkout"></p></div>
+<div id="mealBlock"><h3>Meals logged</h3><p id="dayMeals"></p></div>
+<p class="sub" id="dayFood"></p>
+</article>
 <article class="menu" id="menu" hidden>
 <div class="row"><div><div class="tag" id="menuDate"></div><h2 id="menuHeading"></h2></div>
 <div class="tools"><select id="planDate" aria-label="Meal plan date" hidden></select><div class="total" id="menuTotal"></div></div></div>
@@ -148,7 +163,7 @@ function show(){
  put('weekTitle','Week '+(index+1)+' overview');put('dates',dateStr(w.start)+' – '+dateStr(w.end)+' · Weekly averages');
  visible=days.filter(r=>r.date<=w.end);weekRows=labels.map((_,i)=>visible.find(r=>r.date===addDay(w.start,i))||{date:addDay(w.start,i)});
  const stat=(name,n,d,unit,note)=>'<div class="stat"><div class="label">'+name+'</div><strong>'+fmt(n,d)+'</strong> <em>'+unit+'</em><div class="sub">'+note+'</div></div>';
- el('stats').innerHTML=stat('Morning weight',a.morning_kg,1,'kg','Start · '+esc(p.start_kg)+' kg')+stat('Calories',a.calories,0,'kcal',(p.weight_goal?'Target':'Est. maintenance')+' · '+fmt(t.calories))+stat('Protein',a.protein_g,1,'g',valid(t.protein_g)?'Target · '+esc(t.protein_g)+' g':'Finding baseline')+stat('Sleep',a.sleep_h,1,'h',weekRows.filter(r=>valid(r.sleep_h)).length+' of 7 nights logged');
+ el('stats').innerHTML=stat('Morning weight',a.morning_kg,2,'kg','Start · '+esc(p.start_kg)+' kg')+stat('Calories',a.calories,0,'kcal',(p.weight_goal?'Target':'Est. maintenance')+' · '+fmt(t.calories))+stat('Protein',a.protein_g,1,'g',valid(t.protein_g)?'Target · '+esc(t.protein_g)+' g':'Finding baseline')+stat('Sleep',a.sleep_h,1,'h',weekRows.filter(r=>valid(r.sleep_h)).length+' of 7 nights logged');
  put('goal',p.goal_kg?'Goal · '+p.goal_kg+' kg':'Goal pending');
  const history=visible.slice(-28);
  put('weightSub','Last 28 days · '+w.weight_days+' weigh-ins this week');
@@ -203,6 +218,36 @@ function showMenu(){
 el('planDate').replaceChildren(...db.menus.map((m,i)=>new Option(dateStr(m.date),i)));
 el('planDate').hidden=db.menus.length<2;
 el('planDate').onchange=showMenu;showMenu();
+const recordedDays=days.filter(d=>d.status==='logged'&&d.date>=p.start&&d.date<=p.end).reverse();
+const dayNumber=r=>1+Math.round((Date.parse(r.date)-Date.parse(p.start))/86400000);
+const dayLabel=r=>'Day '+dayNumber(r)+' · '+dateStr(r.date);
+function displayDay(r){
+ const w=weeks[Math.floor((dayNumber(r)-1)/7)];
+ el('todaySummary').hidden=false;
+ put('dayHeading',dayLabel(r));
+ put('dayState',r.night_status==='done'?'Night check-in complete':r.date===db.asof?'Check-in in progress':'Partial log');
+ const metrics=[['Morning',r.morning_kg,' kg'],['Night',r.night_kg,' kg'],['Water',r.water_l,' L'],['Effort (RPE)',r.rpe,' / 10'],['Est. calories',r.calories,' kcal'],['Est. protein',r.protein_g,' g']];
+ el('dayMetrics').innerHTML=metrics.map(([label,n,unit])=>'<div><small>'+label+'</small><strong>'+(valid(n)?fmt(n,2)+unit:'—')+'</strong></div>').join('');
+ el('activityBlock').hidden=!r.workout;
+ put('dayWorkout',r.workout||'');
+ el('mealBlock').hidden=!r.meals;
+ put('dayMeals',r.meals||'');
+ const gap=w.target.calories-r.calories;
+ put('dayFood',valid(r.calories)?'Estimated intake · '+(gap===0?'at target':fmt(Math.abs(gap))+' kcal '+(gap>0?'below':'above')+' the '+fmt(w.target.calories)+' kcal target')+(valid(w.target.protein_g)?'':' · Measuring your protein baseline'):'');
+}
+if(recordedDays.length){
+ const picker=el('dayChoice');
+ picker.replaceChildren(...recordedDays.map(r=>new Option(dayLabel(r),r.date)));
+ picker.hidden=recordedDays.length<2;
+ picker.onchange=()=>{const r=recordedDays[picker.selectedIndex];displayDay(r);index=Math.floor((dayNumber(r)-1)/7);show()};
+ displayDay(recordedDays[0]);
+}else{
+ el('todaySummary').hidden=false;
+ put('dayHeading','No check-ins in this file');
+ put('dayState','Snapshot · '+dateStr(db.asof));
+ for(const id of ['dayChoice','dayMetrics','activityBlock','mealBlock'])el(id).hidden=true;
+ put('dayFood','If you already logged a day, reopen the latest dashboard.html from your tracker folder.');
+}
 const before=db.asof<p.start,done=db.asof>p.end;
 put('updated',dateStr(db.asof)+' '+db.asof.slice(0,4));put('eyebrow',before?'15 weeks · Starts '+dateStr(p.start)+'':done?'15 weeks complete':'Week '+(active+1)+' of 15 · '+dateStr(db.asof));
 put('title',before?'Your first week':done?'Your 15-week review':active===0?'Find your baseline':'Your daily practice');
