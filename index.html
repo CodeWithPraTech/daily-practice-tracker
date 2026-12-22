@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-CYu7j2MANrqwplzFegWWfNc7QXArI7Y0xjSrK7HdTkc=' 'sha256-6A3fj3aHUn+6R/Coqu7CT0NWSEVnyayy1vcxaFnBqwg='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-CYu7j2MANrqwplzFegWWfNc7QXArI7Y0xjSrK7HdTkc=' 'sha256-zqtTLNC5BMEZD0P30Epu5SpGx6r39iwiB0B/gGZhhas='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Daily practice · Dashboard viewer</title>
 <style>
 :root{--ink:#163c35;--dim:#58716b;--green:#14785e;--rule:#e0e7df;--sand:#f5f6f0;--amber:#eaae58}
@@ -29,13 +29,13 @@ summary{cursor:pointer;font-weight:600}.scroll{overflow:auto}table{border-collap
 #schedule table{table-layout:fixed}#schedule td,#schedule th{white-space:normal;overflow-wrap:anywhere}
 #schedule .current{background:#eff7ed}#schedule .complete{color:#14785e;font-weight:650}
 @media(max-width:570px){.profileLine{gap:5px 12px;font-size:13px}.hero #intro{font-size:13px}#schedule td,#schedule th{font-size:12px;padding:9px 3px}#schedule small{display:block;font-size:11px}}
-#todaySummary{margin-top:16px}.dailyMetrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:16px 0}
+#todaySummary{margin-top:16px}.dailyMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px;margin:16px 0}
 .dailyMetrics div{border-left:2px solid #b4d3bf;padding-left:12px}.dailyMetrics strong{display:block;font-size:19px;letter-spacing:-.4px}
 #dayWorkout,#dayMeals{font-size:14px;line-height:1.65;margin-top:5px}#dayFood{margin-top:8px}
 #todaySummary{border-top:4px solid #14785e}
 #todaySummary h3{margin-top:14px;font-size:14px}
 #dayChoice{min-width:130px}#dayChoice[hidden]{display:none}
-@media(max-width:850px){.dailyMetrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.dailyMetrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.dailyMetrics{grid-template-columns:repeat(2,1fr)}.dailyMetrics strong{font-size:17px}}
 
 #open{padding-top:clamp(10px,6vh,80px)}
@@ -226,7 +226,7 @@ function displayDay(r){
  el('todaySummary').hidden=false;
  put('dayHeading',dayLabel(r));
  put('dayState',r.night_status==='done'?'Night check-in complete':r.date===db.asof?'Check-in in progress':'Partial log');
- const metrics=[['Morning',r.morning_kg,' kg'],['Night',r.night_kg,' kg'],['Water',r.water_l,' L'],['Effort (RPE)',r.rpe,' / 10'],['Est. calories',r.calories,' kcal'],['Est. protein',r.protein_g,' g']];
+ const metrics=[['Morning',r.morning_kg,' kg'],['Night',r.night_kg,' kg'],['Sleep',r.sleep_h,' h'],['Energy',r.energy,' / 5'],['Water',r.water_l,' L'],['Effort (RPE)',r.rpe,' / 10'],['Est. calories',r.calories,' kcal'],['Est. protein',r.protein_g,' g']];
  el('dayMetrics').innerHTML=metrics.map(([label,n,unit])=>'<div><small>'+label+'</small><strong>'+(valid(n)?fmt(n,2)+unit:'—')+'</strong></div>').join('');
  el('activityBlock').hidden=!r.workout;
  put('dayWorkout',r.workout||'');
